@@ -1,0 +1,48 @@
+#!/bin/sh
+# Kiroshi wallpaper picker — rofi dmenu with XDG thumbnails.
+# Uses awww through Island's wallpaper-set.sh, so transitions/state match the
+# shell. Super+W reaches this through shell-cmd in Waybar mode.
+set -u
+
+root="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+theme="${ROFI_WALLPAPER_THEME:-$HOME/.config/rofi/themes/wallpaper.rasi}"
+setter="$HOME/.config/quickshell/island/scripts/wallpaper-set.sh"
+
+[ -d "$root" ] || {
+    printf 'wallpaper-picker: %s does not exist\n' "$root" >&2
+    exit 1
+}
+command -v rofi >/dev/null 2>&1 || {
+    printf 'wallpaper-picker: rofi is not installed\n' >&2
+    exit 1
+}
+
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT INT TERM
+
+find "$root" -type f \( \
+    -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o \
+    -iname '*.webp' -o -iname '*.gif' -o -iname '*.mp4' -o \
+    -iname '*.webm' -o -iname '*.mkv' \
+\) -print0 |
+while IFS= read -r -d '' file; do
+    rel=${file#"$root"/}
+    printf '%s\0icon\x1fthumbnail://%s\n' "$rel" "$file"
+done >"$tmp"
+
+choice=$(rofi -dmenu -show-icons -theme "$theme" -p 'Wallpaper' -format 's' <"$tmp") || exit 0
+[ -n "$choice" ] || exit 0
+
+file="$root/$choice"
+case "$file" in
+    *.mp4|*.webm|*.mkv)
+        if [ -x "$setter" ]; then
+            exec "$setter" "$file"
+        fi
+        ;;
+esac
+
+if [ -x "$setter" ]; then
+    exec "$setter" "$file"
+fi
+exec awww img "$file"

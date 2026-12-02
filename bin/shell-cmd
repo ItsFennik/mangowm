@@ -1,0 +1,103 @@
+#!/bin/sh
+# One keybind set for the active shell/bar.
+# Sends the equivalent action to whichever shell is currently running.
+set -u
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+choice_file="$config_dir/mango/shell-choice"
+island="$config_dir/mango/scripts/island"
+
+if pgrep -x mangobar >/dev/null 2>&1; then
+    shell=mangobar
+elif pgrep -x waybar >/dev/null 2>&1; then
+    shell=waybar
+elif pgrep -x noctalia >/dev/null 2>&1; then
+    shell=noctalia
+elif pgrep -f '[q]s -c island' >/dev/null 2>&1; then
+    shell=island
+else
+    shell=$(cat "$choice_file" 2>/dev/null || echo noctalia)
+fi
+
+action=${1:-}
+
+if [ "$shell" = waybar ] || [ "$shell" = mangobar ]; then
+    case "$action" in
+        launcher)            exec fuzzel ;;
+        wallpaper)           exec "$HOME/.local/bin/wallpaper-gui" ;;
+        wallpaper-random)    exec "$config_dir/quickshell/island/scripts/wallpaper-set.sh" --random ;;
+        screenshot)          exec sh -c 'grim -g "$(slurp)" - | wl-copy' ;;
+        screenshot-window)   exec sh -c 'grim -g "$(slurp)" - | wl-copy' ;;
+        screenshot-screen)   exec sh -c 'grim - | wl-copy' ;;
+        volume-up)           exec pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
+        volume-down)         exec pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+        volume-mute)         exec pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+        media-play-pause)    exec playerctl play-pause ;;
+        media-next)          exec playerctl next ;;
+        media-prev)          exec playerctl previous ;;
+        lock)                exec "$config_dir/quickshell/island/scripts/island-power" lock ;;
+        session|power)       exec "$config_dir/waybar/power-menu.sh" ;;
+        reload)              if [ "$shell" = mangobar ]; then pkill -x mangobar; setsid -f "$HOME/.local/bin/mangobar" >/dev/null 2>&1; else pkill -USR2 -x waybar; fi ;;
+        *)                   exit 0 ;;
+    esac
+fi
+
+if [ "$shell" = noctalia ]; then
+    case "$action" in
+        launcher)            exec noctalia msg panel-toggle launcher ;;
+        control-center)      exec noctalia msg panel-toggle control-center ;;
+        notifications)       exec noctalia msg panel-toggle control-center notifications ;;
+        clipboard)           exec noctalia msg panel-toggle clipboard ;;
+        session)             exec noctalia msg panel-toggle session ;;
+        wallpaper)           exec noctalia msg panel-toggle wallpaper ;;
+        theme)               exec noctalia msg settings-toggle theme ;;
+        settings)            exec noctalia msg settings-toggle ;;
+        dnd)                 exec noctalia msg notification-dnd-toggle ;;
+        media)               exec noctalia msg panel-toggle control-center media ;;
+        overview)            exec noctalia msg window-switcher ;;
+        lock)                exec noctalia msg session lock ;;
+        reload)              exec noctalia msg config-reload ;;
+        screenshot)          exec noctalia msg screenshot-region ;;
+        screenshot-window)   exec noctalia msg screenshot-window ;;
+        screenshot-screen)   exec noctalia msg screenshot-fullscreen ;;
+        screenshot-annotate) exec noctalia msg screenshot-annotate ;;
+        wallpaper-random)    exec noctalia msg wallpaper-random ;;
+        volume-up)           exec noctalia msg volume-up ;;
+        volume-down)         exec noctalia msg volume-down ;;
+        volume-mute)         exec noctalia msg volume-mute ;;
+        media-play-pause)    exec noctalia msg media toggle ;;
+        media-next)          exec noctalia msg media next ;;
+        media-prev)          exec noctalia msg media previous ;;
+        media-stop)          exec noctalia msg media stop ;;
+        *)                   exec noctalia msg "$@" ;;
+    esac
+else
+    case "$action" in
+        launcher)            exec "$island" launcher ;;
+        control-center)      exec "$island" controlcenter ;;
+        notifications)       exec "$island" notifs ;;
+        clipboard)           exec "$island" clipboard ;;
+        session)             exec "$island" power ;;
+        wallpaper)           exec "$island" wallpaper ;;
+        theme)               exec "$island" theme ;;
+        settings)            exec "$island" settings ;;
+        dnd)                 exec "$island" dnd ;;
+        media)               exec "$island" media ;;
+        overview)            exec "$island" overview ;;
+        lock)                exec "$island" lock ;;
+        reload)              exec qs -c island ipc call shell reload ;;
+        screenshot)          exec "$island" screenshot ;;
+        screenshot-window)   exec "$island" screenshotWindow ;;
+        screenshot-screen)   exec "$island" screenshotScreen ;;
+        screenshot-annotate) exec "$island" screenshotToolbar ;;
+        wallpaper-random)    exec "$config_dir/quickshell/island/scripts/wallpaper-set.sh" --random ;;
+        volume-up)           exec "$island" volumeUp ;;
+        volume-down)         exec "$island" volumeDown ;;
+        volume-mute)         exec "$island" volumeMute ;;
+        media-play-pause)    exec "$island" mediaPlayPause ;;
+        media-next)          exec "$island" mediaNext ;;
+        media-prev)          exec "$island" mediaPrevious ;;
+        media-stop)          exec "$island" mediaStop ;;
+        *)                   exec "$island" "$@" ;;
+    esac
+fi

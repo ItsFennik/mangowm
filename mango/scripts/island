@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run a named Island shortcut on Mango (the names Hyprland binds as quickshell:<name>):
+#   island launcher | overview | notifs | screenshot | volumeUp | …   (list: Shortcuts.qml)
+# The shared helper writes to Island's socket and sends Spotlight straight to its own
+# socket when it is already running, so a keypress does not start a new process.
+exec "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/island/scripts/island-shortcut" "$@"

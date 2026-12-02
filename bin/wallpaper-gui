@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""Kiroshi wallpaper GUI — native GTK4 theme browser.
+
+Launch: wallpaper-gui
+Env:    WALLPAPER_DIR=/some/folder
+        WALLPAPER_VIDEO_DIR=/some/folder
+
+Images come from Island's wallDir setting, videos from videoDir, with the
+env vars above as overrides. Each subfolder is shown as its own theme in the
+sidebar; loose files go under Uncategorized. Videos get an ffmpeg poster and
+are applied through Island's wallpaper-set.sh, which uses mpvpaper.
+
+Thumbnails are generated per theme on demand and cached in
+~/.cache/kiroshi/wall-thumbs, so the window opens immediately.
+"""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+gi.require_version("Pango", "1.0")
+
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango  # noqa: E402
+
+SETTINGS = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "island/settings.json"
+
+
+def setting(key, default):
+    try:
+        with SETTINGS.open(encoding="utf-8") as fh:
+            value = json.load(fh).get(key)
+    except (OSError, ValueError):
+        value = None
+    if value is None or value == "":
+        return default
+    return str(Path(str(value)).expanduser())
+
+
+ROOT = Path(os.environ.get("WALLPAPER_DIR", setting("wallDir", "~/Pictures/Wallpapers"))).expanduser()
+VDIR = Path(os.environ.get("WALLPAPER_VIDEO_DIR", setting("videoDir", "~/Videos/Wallpapers"))).expanduser()
+SETTER = Path.home() / ".config/quickshell/island/scripts/wallpaper-set.sh"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "kiroshi/wall-thumbs"
+VIDEO_CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "island/video-thumbs"
+THUMB_W, THUMB_H = 300, 169
+
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp", ".tif", ".tiff"}
+VIDEO_EXTS = {".mp4", ".webm", ".mkv", ".mov", ".m4v", ".avi"}
+
+CSS = """
+window.wallpaper-window { background-color: #120d1c; color: #f0e6fa; }
+window.wallpaper-window headerbar { background: #181124; color: #f0e6fa; border-bottom: 1px solid #30243f; }
+window.wallpaper-window headerbar label { color: #f0e6fa; font-weight: 600; }
+.wallpaper-card { background: #181124; border: 1px solid #30243f; border-radius: 10px; padding: 6px; }
+.wallpaper-card:hover { background: #22192f; border-color: #ff5fa8; }
+.wallpaper-card label { color: #a998bf; font-size: 10px; }
+.wallpaper-card label.wallpaper-video { color: #ff5fa8; }
+.wallpaper-empty { color: #a998bf; font-size: 13px; }
+.wallpaper-sidebar { background: #181124; border-right: 1px solid #30243f; }
+.wallpaper-sidebar row { padding: 7px 12px; }
+.wallpaper-sidebar row:hover { background: #22192f; }
+.wallpaper-sidebar row:selected { background: #2a1f3a; }
+.wallpaper-sidebar label { color: #a998bf; font-size: 12px; }
+.wallpaper-sidebar row:selected label { color: #f0e6fa; font-weight: 600; }
+.wallpaper-count { color: #6f6285; font-size: 10px; }
+"""
+
+
+def is_video(path):
+    return path.suffix.lower() in VIDEO_EXTS
+
+
+def wallpaper_files():
+    found = []
+    seen = set()
+    for root in (ROOT, VDIR):
+        if not root.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            for name in filenames:
+                path = Path(dirpath) / name
+                suffix = path.suffix.lower()
+                if suffix not in IMAGE_EXTS and suffix not in VIDEO_EXTS:
+                    continue
+                try:
+                    key = path.resolve()
+                except OSError:
+                    key = path
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.append((path, suffix in VIDEO_EXTS))
+    found.sort(key=lambda item: str(item[0]).lower())
+    return found
+
+
+def theme_key(path):
+    for root in (ROOT, VDIR):
+        try:
+            rel = path.parent.relative_to(root)
+        except ValueError:
+            continue
+        return "" if str(rel) == "." else str(rel)
+    return ""
+
+
+def theme_groups():
+    groups = {"*": []}
+    for path, video in wallpaper_files():
+        groups["*"].append((path, video))
+        groups.setdefault(theme_key(path), []).append((path, video))
+
+    entries = [{"key": "*", "label": "All wallpapers", "files": groups.pop("*")}]
+    if groups.get(""):
+        entries.append({"key": "", "label": "Uncategorized", "files": groups.pop("")})
+    for key in sorted(groups, key=str.lower):
+        entries.append({"key": key, "label": key, "files": groups[key]})
+    return entries
+
+
+def video_poster(path):
+    """Return a cached poster frame, reusing Island's video-thumbs cache."""
+    try:
+        source_mtime = path.stat().st_mtime
+    except OSError:
+        return None
+
+    VIDEO_CACHE.mkdir(parents=True, exist_ok=True)
+    key = hashlib.md5(str(path).encode()).hexdigest()
+    poster = VIDEO_CACHE / f"{key}.jpg"
+    try:
+        if poster.stat().st_mtime >= source_mtime and poster.stat().st_size > 0:
+            return poster
+    except OSError:
+        pass
+
+    tmp = poster.with_name(poster.name + ".tmp.jpg")
+    for seek in ("1", None):
+        cmd = ["ffmpeg", "-loglevel", "error", "-y"]
+        if seek:
+            cmd += ["-ss", seek]
+        cmd += [
+            "-i", str(path),
+            "-frames:v", "1",
+            "-vf", "scale=1920:-2",
+            "-q:v", "3",
+            str(tmp),
+        ]
+        try:
+            result = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if result.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
+            tmp.replace(poster)
+            return poster
+
+    try:
+        tmp.unlink()
+    except OSError:
+        pass
+    return None
+
+
+class WallpaperApp(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="dev.kiroshi.Wallpaper")
+        self.window = None
+        self.stack = None
+        self.pages = {}
+        self.theme_files = {}
+        self.row_pages = {}
+
+    def do_activate(self):
+        if self.window:
+            self.window.present()
+            return
+
+        provider = Gtk.CssProvider()
+        provider.load_from_string(CSS)
+        display = Gdk.Display.get_default()
+        if display:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+
+        win = Gtk.ApplicationWindow(application=self, title="Wallpaper")
+        win.add_css_class("wallpaper-window")
+        win.set_default_size(1400, 800)
+        self.window = win
+
+        header = Gtk.HeaderBar()
+        header.set_title_widget(Gtk.Label(label="Wallpaper"))
+        win.set_titlebar(header)
+
+        entries = theme_groups()
+        if not entries[0]["files"]:
+            empty = Gtk.Label(label=f"No wallpapers found in {ROOT} or {VDIR}")
+            empty.add_css_class("wallpaper-empty")
+            win.set_child(empty)
+            win.present()
+            return
+
+        sidebar_scroll = Gtk.ScrolledWindow()
+        sidebar_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sidebar_scroll.set_size_request(220, -1)
+        sidebar_scroll.set_vexpand(True)
+
+        sidebar = Gtk.ListBox()
+        sidebar.add_css_class("wallpaper-sidebar")
+        sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        sidebar_scroll.set_child(sidebar)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_hexpand(True)
+        self.stack.set_vexpand(True)
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.stack.set_transition_duration(120)
+
+        rows = []
+        for index, entry in enumerate(entries):
+            page_name = f"page-{index}"
+            self.theme_files[page_name] = entry["files"]
+            page, flow = self.make_page()
+            self.pages[page_name] = {"flow": flow, "loaded": False}
+            self.stack.add_named(page, page_name)
+
+            row = self.make_row(entry["label"], len(entry["files"]))
+            self.row_pages[row] = page_name
+            rows.append(row)
+            sidebar.append(row)
+
+        sidebar.connect("row-selected", self.on_theme_selected)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        body.append(sidebar_scroll)
+        body.append(self.stack)
+        win.set_child(body)
+        win.present()
+
+        default_index = 0
+        for index, entry in enumerate(entries):
+            if entry["key"] not in ("*", ""):
+                default_index = index
+                break
+        sidebar.select_row(rows[default_index])
+
+    def make_page(self):
+        flow = Gtk.FlowBox()
+        flow.set_selection_mode(Gtk.SelectionMode.NONE)
+        flow.set_max_children_per_line(4)
+        flow.set_min_children_per_line(2)
+        flow.set_homogeneous(True)
+        flow.set_row_spacing(12)
+        flow.set_column_spacing(12)
+        flow.set_margin_top(14)
+        flow.set_margin_bottom(14)
+        flow.set_margin_start(14)
+        flow.set_margin_end(14)
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_child(flow)
+        return scrolled, flow
+
+    def make_row(self, label, count):
+        row = Gtk.ListBoxRow()
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        name = Gtk.Label(label=label, xalign=0)
+        name.set_hexpand(True)
+        name.set_ellipsize(Pango.EllipsizeMode.END)
+        number = Gtk.Label(label=str(count), xalign=1)
+        number.add_css_class("wallpaper-count")
+        box.append(name)
+        box.append(number)
+        row.set_child(box)
+        return row
+
+    def on_theme_selected(self, _sidebar, row):
+        if row is None:
+            return
+        page_name = self.row_pages.get(row)
+        if page_name is None:
+            return
+        self.stack.set_visible_child_name(page_name)
+
+        page = self.pages[page_name]
+        if page["loaded"]:
+            return
+        page["loaded"] = True
+        threading.Thread(
+            target=self.load_theme, args=(page_name,), daemon=True
+        ).start()
+
+    def load_theme(self, page_name):
+        files = self.theme_files.get(page_name, [])
+        if not files:
+            return
+
+        CACHE.mkdir(parents=True, exist_ok=True)
+        workers = min(8, max(1, len(files)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {
+                pool.submit(self.thumbnail, path, video): (path, video)
+                for path, video in files
+            }
+            for future in as_completed(futures):
+                path, video = futures[future]
+                try:
+                    pixbuf = future.result()
+                except Exception:
+                    pixbuf = None
+                GLib.idle_add(self.add_card, page_name, path, pixbuf, video)
+
+    def thumbnail(self, path, video):
+        if video:
+            poster = video_poster(path)
+            if poster is None:
+                return None
+            return GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                str(poster), THUMB_W, THUMB_H, True
+            )
+
+        stat = path.stat()
+        key = hashlib.sha1(
+            f"{path}:{stat.st_mtime_ns}:{THUMB_W}x{THUMB_H}".encode()
+        ).hexdigest()
+        cached = CACHE / f"{key}.png"
+        if cached.exists():
+            return GdkPixbuf.Pixbuf.new_from_file(str(cached))
+
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+            str(path), THUMB_W, THUMB_H, True
+        )
+        tmp = cached.with_suffix(".tmp")
+        pixbuf.savev(str(tmp), "png", [], [])
+        tmp.replace(cached)
+        return pixbuf
+
+    def add_card(self, page_name, path, pixbuf, video):
+        page = self.pages.get(page_name)
+        if not self.window or page is None:
+            return False
+        button = Gtk.Button()
+        button.add_css_class("wallpaper-card")
+        button.set_has_frame(False)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        image = Gtk.Image()
+        if pixbuf is not None:
+            image.set_from_pixbuf(pixbuf)
+        else:
+            image.set_from_icon_name("image-missing")
+        name = Gtk.Label(label=("▶ " if video else "") + path.name)
+        name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        name.set_max_width_chars(34)
+        name.set_tooltip_text(
+            f"{path}\nVideo wallpaper (mpvpaper)" if video else str(path)
+        )
+        if video:
+            name.add_css_class("wallpaper-video")
+
+        box.append(image)
+        box.append(name)
+        button.set_child(box)
+        button.connect("clicked", lambda _b, p=path: self.apply(p))
+        page["flow"].append(button)
+        return False
+
+    def apply(self, path):
+        if SETTER.is_file() and os.access(SETTER, os.X_OK):
+            cmd = [str(SETTER), str(path)]
+        elif is_video(path):
+            cmd = [
+                "mpvpaper", "-f", "-p",
+                "-o", "no-audio loop hwdec=auto panscan=1.0",
+                "ALL", str(path),
+            ]
+        else:
+            cmd = ["awww", "img", str(path)]
+        subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        self.quit()
+
+    def on_key(self, _controller, keyval, _keycode, _state):
+        if keyval == Gdk.KEY_Escape:
+            self.quit()
+            return True
+        return False
+
+
+if __name__ == "__main__":
+    sys.exit(WallpaperApp().run(sys.argv))
