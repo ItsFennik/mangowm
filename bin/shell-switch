@@ -1,6 +1,6 @@
 #!/bin/sh
 # Switch the desktop shell/bar between Island, Noctalia, Waybar and Mangobar.
-#   shell-switch              menu (fuzzel)
+#   shell-switch              menu (rofi)
 #   shell-switch toggle       cycle Island -> Noctalia -> Waybar -> Mangobar
 #   shell-switch island       switch to Island
 #   shell-switch noctalia     switch to Noctalia
@@ -166,7 +166,7 @@ start_waybar() {
         return 1
     fi
     # Start the session helpers (PipeWire, clipboard, polkit, wallpaper) without
-    # bringing the Island shell back; fuzzel is the launcher in this mode.
+    # bringing the Island shell back; rofi is the launcher in this mode.
     setsid -f "$config_dir/quickshell/island/scripts/island-startup" \
         --no-shell --no-spotlight >/dev/null 2>&1
     setsid -f "$config_dir/quickshell/island/scripts/wallpaper-set.sh" --restore >/dev/null 2>&1
@@ -232,7 +232,7 @@ case "$target" in
         esac
         ;;
     "")
-        selection=$(printf 'Island\nNoctalia\nWaybar\nMangobar\n' | fuzzel --dmenu --prompt 'Shell  ' --lines=4 2>/dev/null)
+        selection=$(printf 'Island\nNoctalia\nWaybar\nMangobar\n' | rofi -dmenu -monitor DP-1 -theme "$config_dir/rofi/themes/mangobar.rasi" -p 'Shell' -l 4 2>/dev/null)
         [ -n "$selection" ] || exit 0
         target=$(printf '%s' "$selection" | tr '[:upper:]' '[:lower:]')
         ;;

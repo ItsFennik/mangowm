@@ -53,7 +53,8 @@ mmsg dispatch reload_config
 
 - `mango` / MangoWM
 - `mangobar` (`mangowm/mangobar`)
-- `fuzzel` built with `png` and `svg` for app icons
+- `rofi` for the launcher, power menu, and shell-switch menu
+- `fuzzel` optional, only for the screen-share portal chooser
 - `awww`, `mpvpaper`, `ffmpeg` for images and video wallpapers
 - `jq`, `grim`, `slurp`, `wl-clipboard`, `cliphist`
 - Python 3 with GTK4 and GdkPixbuf for `wallpaper-gui`
