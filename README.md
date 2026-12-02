@@ -1,7 +1,5 @@
 # MangoWM config
 
-![MangoBar](assets/bar.png)
-
 A snapshot of my current MangoWM desktop: the compositor config, mangobar,
 fuzzel, and the wallpaper browser.
 
