@@ -26,6 +26,7 @@ Built on:
 | `mango/` | `~/.config/mango/` |
 | `mangobar/` | `~/.config/mangobar/` |
 | `fuzzel/` | `~/.config/fuzzel/` |
+| `rofi/` | `~/.config/rofi/` |
 | `bin/shell-switch`, `shell-cmd` | `~/.local/bin/` |
 | `bin/wallpaper-gui`, `wallpaper-picker` | `~/.local/bin/` |
 | `quickshell/island/scripts/wallpaper-set.sh` | `~/.config/quickshell/island/scripts/` |
@@ -60,7 +61,7 @@ mmsg dispatch reload_config
 
 ## Keybinds and behavior
 
-- `Super+D` / `Super+A`: fuzzel launcher
+- `Super+D` / `Super+A`: rofi launcher, MangoBar-rofi theme
 - `Super+W`: wallpaper GUI, grouped by theme folder
 - `Super+Ctrl+Shift+S`: `shell-switch` menu
 - Video wallpapers are played with `mpvpaper`; images use `awww`

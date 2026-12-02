@@ -23,7 +23,7 @@ action=${1:-}
 
 if [ "$shell" = waybar ] || [ "$shell" = mangobar ]; then
     case "$action" in
-        launcher)            exec fuzzel ;;
+        launcher)            exec rofi -show drun -show-icons -monitor DP-1 -theme "$config_dir/rofi/themes/mangobar.rasi" ;;
         wallpaper)           exec "$HOME/.local/bin/wallpaper-gui" ;;
         wallpaper-random)    exec "$config_dir/quickshell/island/scripts/wallpaper-set.sh" --random ;;
         screenshot)          exec sh -c 'grim -g "$(slurp)" - | wl-copy' ;;
