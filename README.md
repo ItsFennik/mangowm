@@ -14,10 +14,10 @@ local changes on top of that base.
 
 Built on:
 
-- **MangoWM** — https://github.com/DreamMaoMao/mango
-- **mangobar** — https://github.com/mangowm/mangobar
-- **fuzzel** — https://codeberg.org/dnkl/fuzzel
-- **Island / Quickshell wallpaper setter** — the current Kiroshi setup
+- **MangoWM**: https://github.com/DreamMaoMao/mango
+- **mangobar**: https://github.com/mangowm/mangobar
+- **fuzzel**: https://codeberg.org/dnkl/fuzzel
+- **Island / Quickshell wallpaper setter**: the current Kiroshi setup
 
 ## What is here
 
@@ -60,9 +60,9 @@ mmsg dispatch reload_config
 
 ## Keybinds and behavior
 
-- `Super+D` / `Super+A` — fuzzel launcher
-- `Super+W` — wallpaper GUI, grouped by theme folder
-- `Super+Ctrl+Shift+S` — `shell-switch` menu
+- `Super+D` / `Super+A`: fuzzel launcher
+- `Super+W`: wallpaper GUI, grouped by theme folder
+- `Super+Ctrl+Shift+S`: `shell-switch` menu
 - Video wallpapers are played with `mpvpaper`; images use `awww`
 - The wallpaper GUI reads `wallDir` and `videoDir` from
   `~/.config/island/settings.json`, with `WALLPAPER_DIR` and
