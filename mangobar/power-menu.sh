@@ -1,6 +1,11 @@
 #!/bin/sh
 # Waybar power menu for OpenRC/elogind (no systemctl on this box).
-choice=$(printf '%s\n' "Cancel" "Suspend" "Log out" "Reboot" "Shutdown" \
+choice=$(printf '%s\0icon\x1f%s\n' \
+    "Cancel" "process-stop" \
+    "Suspend" "system-suspend" \
+    "Log out" "system-log-out" \
+    "Reboot" "system-reboot" \
+    "Shutdown" "system-shutdown" \
     | fuzzel --dmenu --prompt "Power: " --lines 5 --width 18) || exit 0
 
 case "$choice" in
