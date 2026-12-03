@@ -96,6 +96,7 @@ in
       ".zprofile".source = out "${repo}/home/.zprofile";
       ".bashrc".source = out "${repo}/home/.bashrc";
       ".bash_profile".source = out "${repo}/home/.bash_profile";
+      ".local/bin/nyfetch".source = out "${repo}/home/.config/nyfetch/nyfetch.sh";
 
       "Pictures/Wallpapers".source = out "${repo}/wallpapers/main";
       "Pictures/Wallpapers-not-solo".source = out "${repo}/wallpapers/not-solo";
