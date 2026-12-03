@@ -61,6 +61,14 @@ Review these before the first rebuild:
 - `hardware.nvidia` if the GPU is not an RTX 4060
 - the `larry` username and home path in `config.nix`, `flake.nix`, and `home.nix`
 
+The MangoWM config was written against 0.18.6. nixpkgs unstable currently
+ships 0.19.x, so run `mango -p` after the first switch and adjust any option
+that was renamed. `flake.lock` pins the exact nixpkgs, Home Manager, mangobar,
+and Noctalia revisions used during testing.
+
+The checkout is about 4.6 GB because of the wallpapers, so the first clone
+takes a while.
+
 `mango` comes from nixpkgs. `mangobar` and `noctalia` come from their flakes.
 `home.nix` symlinks `~/Pictures/Wallpapers` and the two other wallpaper
 folders to this checkout.
