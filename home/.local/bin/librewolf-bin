@@ -1,0 +1,10 @@
+#!/bin/sh
+# LibreWolf launcher that always uses the live session bus.
+# SDDM/Mango can leave a dead /tmp/dbus-* address in some environments;
+# Firefox's DBus remote then makes every new window time out with
+# "already running, but is not responding".
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [ -S "$runtime/bus" ]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+fi
+exec /usr/bin/librewolf-bin "$@"

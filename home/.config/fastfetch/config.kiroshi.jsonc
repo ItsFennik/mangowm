@@ -1,0 +1,32 @@
+// Kiroshi fastfetch — plain two-column fetch styled after the reference.
+// Individual dotfile: copy/symlink to ~/.config/fastfetch/config.jsonc or run
+//   fastfetch -c ~/dotfiles/kiroshi/fastfetch/config.jsonc
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "builtin",
+    "source": "Gentoo_small",
+    "padding": { "top": 1, "left": 2, "right": 2 }
+  },
+  "display": {
+    "separator": "  ",
+    "key": { "width": 10 }
+  },
+  "modules": [
+    { "type": "title", "format": "{#light_white}{user-name}@{host-name}" },
+    { "type": "custom", "format": "{#light_black}----------------" },
+    { "type": "os", "key": "{#light_blue}OS", "format": "{#light_white}{name} Linux {arch}" },
+    { "type": "kernel", "key": "{#light_blue}Kernel", "format": "{#light_white}Linux {release}" },
+    { "type": "wm", "key": "{#light_blue}WM", "format": "{#light_white}{pretty-name} (Wayland)" },
+    { "type": "shell", "key": "{#light_blue}Shell", "format": "{#light_white}{pretty-name} {version}" },
+    { "type": "terminal", "key": "{#light_blue}Terminal", "format": "{#light_white}{pretty-name} {version}" },
+    { "type": "packages", "key": "{#light_blue}Packages", "format": "{#light_white}{all} (emerge)" },
+    { "type": "command", "key": "{#light_blue}Uptime", "text": "uptime -p | sed 's/^up //; s/ minutes/ mins/; s/ minute/ min/'", "format": "{#light_white}{result}" },
+    { "type": "custom", "format": "" },
+    { "type": "custom", "format": "{#light_magenta}HARDWARE" },
+    { "type": "cpu", "key": "{#light_blue}CPU", "format": "{#light_white}{name}" },
+    { "type": "gpu", "key": "{#light_blue}GPU", "format": "{#light_white}{name}" },
+    { "type": "memory", "key": "{#light_blue}RAM", "format": "{#light_white}{used} / {total}" },
+    { "type": "disk", "key": "{#light_blue}Disk", "folders": "/", "format": "{#light_white}{size-used} / {size-total} ({filesystem})" }
+  ]
+}

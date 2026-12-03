@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Fluxer Canary
+GenericName=Instant Messenger
+Comment=Open source voice and text chat client
+Exec=/home/larry/.local/opt/fluxer-canary/fluxer-canary %U
+TryExec=/home/larry/.local/opt/fluxer-canary/fluxer-canary
+Icon=fluxer-canary-bin
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/fluxer;
+SingleMainWindow=true
+StartupWMClass=app.fluxer.FluxerDesktopCanary
+StartupNotify=true

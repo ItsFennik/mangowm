@@ -11,7 +11,7 @@ backup="$data/backups/mangowm-$stamp"
 
 mkdir -p "$backup" "$config" "$bin"
 
-for dir in mango mangobar fuzzel; do
+for dir in mango mangobar fuzzel rofi; do
     [ -d "$src/$dir" ] || continue
     if [ -e "$config/$dir" ]; then
         cp -a "$config/$dir" "$backup/$dir"

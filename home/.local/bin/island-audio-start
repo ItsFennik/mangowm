@@ -1,0 +1,72 @@
+#!/bin/sh
+# Start the PipeWire stack Island's Quickshell audio service needs.
+#
+# Gentoo's media-video/pipewire is built without USE=sound-server on this box,
+# so the ebuild's gentoo-pipewire-launcher starts pipewire + wireplumber but
+# leaves the PulseAudio bridge commented out. Island needs a running PipeWire
+# before Quickshell starts, and most apps still speak PulseAudio, so start both.
+set -u
+
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR="$runtime"
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/island"
+log="$state/logs/audio.log"
+mkdir -p "$state/logs" 2>/dev/null || true
+
+say() {
+  printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$log" 2>/dev/null || true
+}
+
+core_running() { pgrep -f '(^|/)pipewire$' >/dev/null 2>&1; }
+pulse_running() { pgrep -f 'pipewire-pulse\.conf|/pipewire-pulse$' >/dev/null 2>&1; }
+
+# Reuse the session bus qs is using when the compositor did not export it.
+# WirePlumber only needs it for optional features (portal, MPRIS, logind).
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+  for f in "$HOME"/.dbus/session-bus/*; do
+    [ -r "$f" ] || continue
+    addr=$(sed -n "s/^DBUS_SESSION_BUS_ADDRESS='\(.*\)'$/\1/p" "$f" 2>/dev/null | tail -n1)
+    [ -n "$addr" ] || continue
+    case $addr in
+      unix:path=*)
+        sock=${addr#unix:path=}
+        sock=${sock%%,*}
+        [ -S "$sock" ] || continue
+        ;;
+    esac
+    export DBUS_SESSION_BUS_ADDRESS="$addr"
+    break
+  done
+fi
+
+if core_running; then
+  say "pipewire already running"
+else
+  say "starting pipewire"
+  setsid -f pipewire >>"$log" 2>&1
+fi
+
+i=0
+while [ "$i" -lt 50 ] && [ ! -S "$runtime/pipewire-0" ]; do
+  sleep 0.1
+  i=$((i + 1))
+done
+if [ ! -S "$runtime/pipewire-0" ]; then
+  say "pipewire socket missing in $runtime"
+  exit 1
+fi
+
+if pgrep -x wireplumber >/dev/null 2>&1; then
+  say "wireplumber already running"
+else
+  say "starting wireplumber"
+  setsid -f wireplumber >>"$log" 2>&1
+fi
+
+if pulse_running; then
+  say "pipewire-pulse already running"
+else
+  say "starting pipewire-pulse"
+  setsid -f pipewire -c pipewire-pulse.conf >>"$log" 2>&1
+fi

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Kill the active desktop shell/bar. The next shell-switch or login starts a
+# fresh one. Used by the Kiroshi Mod+Ctrl+Shift+S restart path.
+pkill -TERM -f '[q]s -c island' 2>/dev/null || true
+pkill -TERM -x noctalia 2>/dev/null || true
+pkill -TERM -x waybar 2>/dev/null || true

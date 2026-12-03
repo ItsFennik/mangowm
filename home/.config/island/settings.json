@@ -1,0 +1,124 @@
+{
+  "animSpeed": 3.0,
+  "automount": true,
+  "barAppMenus": false,
+  "barBlur": false,
+  "barItems": {
+    "center": [
+      "colors",
+      "clock",
+      "workspaces"
+    ],
+    "left": [
+      "logo",
+      "media",
+      "weather"
+    ],
+    "right": [
+      "sound",
+      "network",
+      "battery",
+      "notifs"
+    ]
+  },
+  "barOpacity": 0.49,
+  "barSearch": false,
+  "barSkin": "notch",
+  "barWeather": false,
+  "barWorkspaceCount": 6,
+  "barWorkspaceStyle": "roman",
+  "blurPasses": 3,
+  "blurSize": 9,
+  "borderSize": 0,
+  "clock24h": false,
+  "compactIconSize": 35,
+  "cursorSize": 22,
+  "cursorTheme": "BreezeX-Light",
+  "desktopIconSize": 40,
+  "desktopIcons": true,
+  "desktopIconsApps": false,
+  "dock": false,
+  "dockOpacity": 0.07,
+  "dockPinned": [
+    "brave-browser",
+    "vesktop",
+    "org.gnome.Nautilus",
+    "herdr-app",
+    "island-notes",
+    "steam",
+    "Cider",
+    "librewolf",
+    "com.mitchellh.ghostty",
+    "com.moonlight_stream.Moonlight"
+  ],
+  "dockSize": 40,
+  "gapsIn": 16,
+  "gapsOut": 8,
+  "gtkTheme": "adw-gtk3",
+  "iconTheme": "MacTahoe",
+  "iconTint": "#bf5af2",
+  "inactiveOpacity": 0.8,
+  "lockVerse": false,
+  "mainScreen": "DP-1",
+  "matugen": true,
+  "mountAtLogin": [
+    "d2fba6e6-939d-4bb0-8f46-590c922f9c4e"
+  ],
+  "notifTimeout": 2,
+  "rounding": 12,
+  "spotlightRows": 10,
+  "spotlightStyle": "capsule",
+  "spotlightWidth": 600,
+  "taskbarHeight": 48,
+  "taskbarMagnify": false,
+  "termOpacity": 0.5,
+  "textColor": "white",
+  "wallDuration": 0.5,
+  "wallTransition": "wipe",
+  "wallhavenNsfw": true,
+  "wallhavenPeople": true,
+  "wallhavenSketchy": true,
+  "wallhavenTopRange": "1y",
+  "weatherLocation": "Singapore",
+  "widgetCalendar": false,
+  "widgetClock": false,
+  "widgetColors": "wallpaper",
+  "widgetFont": "SF Pro Text",
+  "widgetPos": {
+    "calendar": [
+      14,
+      189
+    ],
+    "clock": [
+      109,
+      400
+    ],
+    "music": [
+      15,
+      549
+    ],
+    "system": [
+      15,
+      15
+    ],
+    "verse": [
+      15,
+      371
+    ],
+    "weather": [
+      15,
+      193
+    ]
+  },
+  "widgetSize": {
+    "calendar": "m",
+    "music": "m",
+    "system": "m",
+    "verse": "m",
+    "weather": "m"
+  },
+  "widgetStyle": "classic",
+  "widgetsMargin": 15,
+  "widgetsOpacity": 1.0,
+  "workspaceAnim": "slidevert"
+}

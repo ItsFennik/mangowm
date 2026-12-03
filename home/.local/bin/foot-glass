@@ -1,0 +1,3 @@
+#!/bin/sh
+# Floating liquid-glass foot panel (Mango rule floats this app-id at 1280x800).
+exec foot --app-id=foot-glass --title=glass "$@"

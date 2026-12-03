@@ -1,0 +1,19 @@
+#!/bin/sh
+# Drop an OpenCode background-service registration left behind by a dead
+# process (typically the previous boot).  The client waits 5 s for a
+# registered service before spawning a replacement, so this stale file makes
+# the first launch after a reboot visibly slow.
+#
+# Safe to run repeatedly: a live `opencode serve --service` registration is
+# kept.
+reg="${XDG_STATE_HOME:-$HOME/.local/state}/opencode/service.json"
+[ -f "$reg" ] || exit 0
+
+pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$reg" | head -n 1)
+if [ -n "$pid" ] && [ -r "/proc/$pid/cmdline" ]; then
+  cmd=$(tr '\000' ' ' < "/proc/$pid/cmdline")
+  case "$cmd" in
+    *opencode*serve*--service*) exit 0 ;;
+  esac
+fi
+rm -f "$reg"

@@ -1,0 +1,258 @@
+# Noctalia 5.5 — hand-written config for the Mango session.
+# GUI changes are saved separately in ~/.local/state/noctalia/settings.toml
+# and win over the values here. Hot reload: edits apply automatically.
+
+[shell]
+font_family              = "Inter"
+time_format              = "{:%I:%M %p}"
+date_format              = "%A, %B %d"
+offline_mode             = false
+telemetry_enabled        = false
+polkit_agent             = true       # no other polkit agent is running in this session
+settings_show_advanced   = true
+settings_expand_all_groups = false
+clipboard_enabled        = true
+shared_gl_context        = true
+circular_avatar          = true
+
+[shell.screenshot]
+save_to_file             = true
+directory                = "~/Pictures/Screenshots"
+filename_pattern         = "Screenshot_%Y-%m-%d_%H.%M.%S"
+append_mode_suffix       = false
+format                   = "png"
+quality                  = 90
+copy_to_clipboard        = true
+freeze_screen            = true
+confirm_region           = false
+remember_last_region     = false
+show_cursor              = false
+annotate                 = false
+skip_annotate_on_copy_save = false
+close_on_copy            = true
+close_on_save            = true
+copy_on_close            = false
+
+[shell.animation]
+enabled = true
+speed   = 1.0
+
+[shell.shadow]
+direction = "down"
+alpha     = 0.45
+
+[shell.panel]
+transparency_mode        = "soft"
+borders                  = true
+border_color             = "outline_variant"
+border_width             = 1.0
+shadow                   = true
+launcher_placement       = "floating"
+clipboard_placement      = "floating"
+control_center_placement = "attached"
+wallpaper_placement      = "attached"
+session_placement        = "attached"
+launcher_position        = "center"
+clipboard_position       = "center"
+
+[shell.launcher]
+layout                = "full"
+width                 = 760
+search_position       = "top"
+default_view          = "recent"
+show_navigation_labels = true
+show_settings_button  = true
+show_session_button   = true
+track_usage           = true
+sort_by_usage         = true
+compact               = false
+app_grid              = false
+
+[shell.window_switcher]
+style        = "carousel"
+mru          = true
+show_caption = true
+show_count   = true
+show_app_icon = true
+
+# ── Wallpaper ────────────────────────────────────────────────────────────────
+
+[wallpaper]
+enabled               = true
+fill_mode             = "crop"
+transition            = ["fade", "wipe"]
+transition_duration   = 600
+transition_on_startup = false
+directory             = "~/Pictures/Wallpapers"
+
+[wallpaper.default]
+path = "~/Pictures/Wallpapers/space/space-07.png"
+
+[wallpaper.automation]
+enabled   = false
+recursive = true
+
+# ── Theme ────────────────────────────────────────────────────────────────────
+
+[theme]
+mode             = "dark"
+source           = "wallpaper"
+wallpaper_scheme = "m3-content"
+pure_black_dark  = false
+
+# Only the compositor template is enabled for now. App templates (GTK, Qt,
+# Ghostty, Kitty, …) can be switched on later in Settings → Templates.
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids              = ["mango"]
+
+# ── Notifications / OSD ──────────────────────────────────────────────────────
+
+[notification]
+enable_daemon          = true
+show_app_name          = true
+show_actions           = true
+background_opacity     = 0.97
+border                 = true
+border_color           = "outline_variant"
+border_width           = 1
+follow_focused_output  = false
+offset_x               = 20
+offset_y               = 8
+
+[osd]
+position          = "top_right"
+orientation       = "horizontal"
+hide_delay_ms     = 1400
+scale             = 1.0
+background_opacity = 0.97
+border            = true
+border_color      = "outline_variant"
+border_width      = 1
+offset_x          = 20
+offset_y          = 8
+
+# ── Lock screen ──────────────────────────────────────────────────────────────
+
+[lockscreen]
+enabled               = true
+grace_period_seconds  = 0
+blurred_desktop       = true
+transition            = ["fade"]
+transition_duration   = 800
+blur_intensity        = 0.5
+tint_intensity        = 0.35
+tint_color            = "surface"
+
+# No automatic idle lock: matches the old Island session. Enable here or in
+# Settings → Services → Idle if you want lock/screen-off timers.
+[idle.behavior.lock]
+enabled = false
+
+[idle.behavior.screen-off]
+enabled = false
+
+# ── Bar ──────────────────────────────────────────────────────────────────────
+
+[bar.main]
+position            = "top"
+thickness           = 40
+background_opacity  = 0.88
+compositor_blur     = false     # Mango runs with blur_layer=0 for Noctalia surfaces
+radius              = 12
+margin_ends         = 180
+margin_edge         = 8
+padding             = 12
+widget_spacing      = 6
+scale               = 1.0
+font_scale          = 1.0
+shadow              = true
+auto_hide           = false
+reserve_space       = true
+capsule             = false
+
+start  = ["launcher", "workspaces"]
+center = ["clock"]
+end    = ["media", "tray", "notifications", "clipboard", "network",
+          "bluetooth", "volume", "brightness", "battery", "control-center",
+          "session"]
+
+# ── Dock ─────────────────────────────────────────────────────────────────────
+
+[dock]
+enabled              = true
+position             = "bottom"
+icon_size            = 40
+main_axis_padding    = 12
+cross_axis_padding   = 6
+item_spacing         = 6
+background_opacity   = 0.75
+compositor_blur      = false
+radius               = 16
+margin_ends          = 0
+margin_edge          = 8
+shadow               = true
+show_running         = true
+auto_hide            = true
+reserve_space        = false
+active_scale         = 1.0
+inactive_scale       = 0.85
+magnification        = false
+active_opacity       = 1.0
+inactive_opacity     = 0.85
+show_dots            = false
+show_instance_count  = true
+launcher_position    = "none"
+active_monitor_only  = true
+pinned = [
+  "sh.cider.Cider",
+  "org.gnome.Nautilus",
+  "librewolf-bin",
+  "helium",
+  "vesktop",
+  "steam",
+  "io.github.CoderDayton.nightcap",
+  "herdr-app",
+  "island-notes",
+]
+
+# ── Control Center ───────────────────────────────────────────────────────────
+
+[control_center]
+sidebar              = "compact"
+show_shortcut_labels = true
+show_session_button  = true
+
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "bluetooth"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "notification"
+
+[[control_center.shortcuts]]
+type = "wallpaper"
+
+[[control_center.shortcuts]]
+type = "session"
+
+[system.monitor]
+enabled = true
+
+# ── Widget keybinds ──────────────────────────────────────────────────────────
+
+[keybinds]
+validate     = ["return", "kp_enter", "space"]
+cancel       = ["escape"]
+left         = ["left"]
+right        = ["right"]
+up           = ["up"]
+down         = ["down"]
+tab_next     = ["tab"]
+tab_previous = ["shift+iso_left_tab"]
+delete       = ["del"]

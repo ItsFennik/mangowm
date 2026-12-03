@@ -1,0 +1,26 @@
+[Desktop Entry]
+# X-Generated-By=fluxer-desktop
+# X-Generated-Digest=b3ffe60e2dc1d3f47f8cf95daba7ff350e6285c0ad0d5ac59615f1e54aa945f6
+Type=Application
+Version=1.5
+Name=Fluxer Canary
+GenericName=Instant Messenger
+Comment=Instant messaging and VoIP
+Exec="/home/larry/.local/opt/Fluxer-Canary-2026.1127.154420-linux-x64/fluxer-canary" %U
+TryExec=/home/larry/.local/opt/Fluxer-Canary-2026.1127.154420-linux-x64/fluxer-canary
+Icon=fluxer-canary
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/fluxer;
+SingleMainWindow=true
+StartupNotify=true
+NoDisplay=true
+Actions=open-settings;new-dm;
+
+[Desktop Action open-settings]
+Name=Open settings
+Exec="/home/larry/.local/opt/Fluxer-Canary-2026.1127.154420-linux-x64/fluxer-canary" --fluxer-task=open-settings %U
+
+[Desktop Action new-dm]
+Name=New direct message
+Exec="/home/larry/.local/opt/Fluxer-Canary-2026.1127.154420-linux-x64/fluxer-canary" --fluxer-task=new-dm %U

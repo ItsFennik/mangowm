@@ -1,0 +1,19 @@
+{
+  "name": "Wallpaper (matugen)",
+  "dark": true,
+  "bg": "#101417",
+  "bg_alt": "#0b0f12",
+  "surface": "#272a2e",
+  "overlay": "#42474d",
+  "fg": "#e0e3e8",
+  "fg_dim": "#c1c7ce",
+  "fg_faint": "#8c9198",
+  "accent": "#98ccf9",
+  "accent_fg": "#003350",
+  "red": "#ffb4ab",
+  "green": "#d0bfe7",
+  "yellow": "#b8c8d9",
+  "blue": "#98ccf9",
+  "magenta": "#2a638a",
+  "cyan": "#b8c8d9"
+}

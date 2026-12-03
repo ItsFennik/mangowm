@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Switch Shell
+Comment=Switch between Noctalia and Island
+Exec=/home/larry/.local/bin/shell-switch
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;
+Keywords=shell;noctalia;island;desktop;

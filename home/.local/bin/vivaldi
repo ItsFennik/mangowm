@@ -1,0 +1,21 @@
+#!/bin/sh
+# Vivaldi with the same NVIDIA VA-API hardware-decode flags as Helium / Brave Origin.
+# Zero-copy is intentionally left out (it caused YouTube stalls in Brave on 2026-11-22),
+# and VerticalTabs is Helium-specific (Vivaldi already has native vertical tabs).
+export LIBVA_DRIVER_NAME=nvidia
+export NVD_BACKEND=direct
+# nvidia-vaapi-driver built locally (Gentoo's media-libs/nvidia-vaapi-driver is ~amd64)
+va_dir="$HOME/.local/lib/dri"
+if [ -r "$va_dir/nvidia_drv_video.so" ]; then
+  export LIBVA_DRIVERS_PATH="$va_dir${LIBVA_DRIVERS_PATH:+:$LIBVA_DRIVERS_PATH}"
+fi
+
+# Apply an Island theme change that was queued while Vivaldi was running.
+theme_helper="$HOME/.config/quickshell/island/scripts/vivaldi-theme.sh"
+[ -x "$theme_helper" ] && "$theme_helper" --apply-pending >/dev/null 2>&1 || true
+
+exec /usr/bin/vivaldi-stable \
+  --enable-features=AcceleratedVideoDecodeLinuxGL,VaapiOnNvidiaGPUs,VaapiIgnoreDriverChecks \
+  --ignore-gpu-blocklist \
+  --use-gl=angle --use-angle=gl \
+  "$@"

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Start Island's audio stack and then Quickshell.
+# Quickshell does not retry its first PipeWire connection at startup, so PipeWire
+# has to be up before qs launches.
+set -u
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# Mango names its IPC socket after the compositor PID. A terminal or old session
+# can still carry a stale MANGO_INSTANCE_SIGNATURE after Mango restarts, which
+# makes mmsg (and Island's workspace indicator) fail. Refresh it if it is stale.
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [ -z "${MANGO_INSTANCE_SIGNATURE:-}" ] || [ ! -S "${MANGO_INSTANCE_SIGNATURE:-}" ]; then
+  mango_pid=$(pgrep -x mango 2>/dev/null | head -n1)
+  if [ -n "$mango_pid" ] && [ -S "$runtime/mango-$mango_pid.sock" ]; then
+    export MANGO_INSTANCE_SIGNATURE="$runtime/mango-$mango_pid.sock"
+  fi
+fi
+
+# Never block the bar on an audio failure; the rest of the shell still works.
+"$here/island-audio-start" || true
+
+# Make sure the shell and everything it launches (Flatpak included) gets the
+# session bus, not just apps that happen to use autolaunch.
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "$runtime/bus" ]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+fi
+
+exec env -u QT_STYLE_OVERRIDE -u QT_QPA_PLATFORMTHEME \
+  qs -c island -n -d --log-rules quickshell.io.socket.warning=false

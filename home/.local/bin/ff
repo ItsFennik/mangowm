@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fennik's fetch (banner + ESV verse), runnable from any shell.
+exec "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/fetch.sh" "$@"

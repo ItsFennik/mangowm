@@ -1,0 +1,31 @@
+#!/bin/sh
+# Reclaim disk space from the OpenCode database and checkpoint its WAL.
+# Run this after quitting OpenCode. It never deletes sessions.
+set -eu
+
+data="${XDG_DATA_HOME:-$HOME/.local/share}/opencode"
+db="${OPENCODE_DB:-$data/opencode.db}"
+
+if [ ! -f "$db" ]; then
+  echo "opencode-tidy: no database at $db" >&2
+  exit 1
+fi
+
+if pgrep -x opencode >/dev/null 2>&1; then
+  echo "opencode-tidy: OpenCode is still running (TUI and/or service)." >&2
+  echo "Quit OpenCode, then run: opencode service stop" >&2
+  exit 1
+fi
+
+before=$(du -h "$db" | cut -f1)
+bak="$db.bak-$(date +%Y%m%d-%H%M%S)"
+echo "Backing up to $bak"
+sqlite3 "$db" ".backup '$bak'"
+chmod 600 "$bak"
+
+echo "Vacuuming..."
+sqlite3 "$db" "PRAGMA busy_timeout=5000; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"
+
+after=$(du -h "$db" | cut -f1)
+echo "Database: $before -> $after"
+echo "Backup:   $bak"
