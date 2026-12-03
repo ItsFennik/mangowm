@@ -20,12 +20,53 @@ Keep it private.
 | `quickshell/` | Island wallpaper setter script and palettes |
 | `bin/` | shell-switch, shell-cmd, wallpaper-gui, wallpaper-picker |
 | `home/` | The rest of the dotfiles: zsh, foot, kitty, nvim, btop, cava, fastfetch, GTK, Noctalia, Island settings, local scripts |
+| `themes/` | adw-gtk3, MacTahoe, WhiteSur and BreezeX themes used by the dotfiles |
 | `wallpapers/main/` | The themed wallpaper set used by the picker |
 | `wallpapers/not-solo/` | Wallpapers without a solo subject |
 | `wallpapers/nsfw/` | Adult wallpapers, private |
+| `cachyos/` | CachyOS package list and installer |
 | `install.sh` | Gentoo installer for the Mango config and scripts |
 
-## NixOS install
+## CachyOS install
+
+CachyOS uses its normal repos for almost everything. Only `mangobar-git` is
+built from the AUR. Themes that are not packaged in the CachyOS repos come
+from `themes/`.
+
+Install CachyOS first, including the NVIDIA option if needed. Then get the
+repo to `~/mangowm`:
+
+```sh
+# from the Ventoy drive
+mkdir -p ~/mangowm
+tar -xf /run/media/$USER/Ventoy/mangowm-cachyos.tar -C ~/mangowm
+
+# or from GitHub
+git clone git@github.com:ItsFennik/mangowm.git ~/mangowm
+```
+
+Run the installer as your user, not root:
+
+```sh
+cd ~/mangowm
+./cachyos/install.sh
+```
+
+It updates the package database, installs what the configured CachyOS/Arch
+repos provide, builds `mangobar-git` from the AUR, copies the dotfiles with a
+backup under `~/.local/share/backups/mangowm-cachyos-*`, links the wallpaper
+folders, installs the themes, sets zsh as the login shell, and enables SDDM,
+NetworkManager, and Bluetooth.
+
+Reboot and pick Mango at the SDDM login screen.
+
+CachyOS packages the important pieces: `mangowm` 0.19.x, `awww`,
+`quickshell`, `noctalia`, `rofi` 2.1.x, `mpvpaper`, `librewolf`, `brave-bin`,
+`vesktop-bin`, and `heroic-games-launcher-bin`. The installer checks every
+name with `pacman -Si` and skips anything that is not available in the
+configured repos.
+
+## NixOS install (optional)
 
 Clone the repo to `~/mangowm`. `home.nix` uses that path for the writable
 dotfile symlinks.
@@ -66,8 +107,8 @@ ships 0.19.x, so run `mango -p` after the first switch and adjust any option
 that was renamed. `flake.lock` pins the exact nixpkgs, Home Manager, mangobar,
 and Noctalia revisions used during testing.
 
-The checkout is about 4.6 GB because of the wallpapers, so the first clone
-takes a while.
+The checkout is about 4.9 GB because of the wallpapers and themes, so the
+first clone takes a while.
 
 `mango` comes from nixpkgs. `mangobar` and `noctalia` come from their flakes.
 `home.nix` symlinks `~/Pictures/Wallpapers` and the two other wallpaper
