@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Island
+Description=Dark space login theme for the Mango / Noctalia desktop
+Author=fennik
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+ConfigFile=theme.conf
+MainScript=Main.qml
+Theme-Id=island
+Theme-API=2.0
+QtVersion=6

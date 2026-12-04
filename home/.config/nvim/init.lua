@@ -246,7 +246,7 @@ local function dashboard()
   local width = math.min(56, math.max(40, vim.o.columns - 6))
   local height = 12
   local inner = width - 2
-  local user = vim.env.USER or "larry"
+  local user = vim.env.USER or "user"
   local host = vim.fn.hostname()
   local v = vim.version()
   local version = string.format("v%d.%d.%d", v.major, v.minor, v.patch)

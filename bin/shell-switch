@@ -186,8 +186,12 @@ start_waybar() {
 }
 
 start_mangobar() {
-    if [ ! -x "$bin_dir/mangobar" ]; then
-        echo "mangobar is not installed: $bin_dir/mangobar" >&2
+    mangobar_bin=$(command -v mangobar 2>/dev/null || true)
+    if [ -z "$mangobar_bin" ] && [ -x "$bin_dir/mangobar" ]; then
+        mangobar_bin="$bin_dir/mangobar"
+    fi
+    if [ -z "$mangobar_bin" ]; then
+        echo "mangobar is not installed (looked in PATH and $bin_dir/mangobar)" >&2
         return 1
     fi
     # Same session helpers as the Waybar mode. Mangobar reads
@@ -196,7 +200,7 @@ start_mangobar() {
         --no-shell --no-spotlight >/dev/null 2>&1
     setsid -f "$config_dir/quickshell/island/scripts/wallpaper-set.sh" --restore >/dev/null 2>&1
     if ! pgrep -x mangobar >/dev/null 2>&1; then
-        setsid -f "$bin_dir/mangobar" >/dev/null 2>&1
+        setsid -f "$mangobar_bin" >/dev/null 2>&1
     fi
     wait_for 50 pgrep -x mangobar || {
         echo "Mangobar did not start; check ~/.config/mangobar" >&2
@@ -252,8 +256,8 @@ if [ "$target" = waybar ] && ! command -v waybar >/dev/null 2>&1; then
     echo "waybar is not installed: doas emerge gui-apps/waybar" >&2
     exit 1
 fi
-if [ "$target" = mangobar ] && [ ! -x "$bin_dir/mangobar" ]; then
-    echo "mangobar is not installed: $bin_dir/mangobar" >&2
+if [ "$target" = mangobar ] && ! command -v mangobar >/dev/null 2>&1 && [ ! -x "$bin_dir/mangobar" ]; then
+    echo "mangobar is not installed (looked in PATH and $bin_dir/mangobar)" >&2
     exit 1
 fi
 

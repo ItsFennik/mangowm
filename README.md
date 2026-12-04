@@ -21,6 +21,7 @@ Keep it private.
 | `bin/` | shell-switch, shell-cmd, wallpaper-gui, wallpaper-picker |
 | `home/` | The rest of the dotfiles: zsh, foot, kitty, nvim, btop, cava, fastfetch, GTK, Noctalia, Island settings, local scripts |
 | `themes/` | adw-gtk3, MacTahoe, WhiteSur and BreezeX themes used by the dotfiles |
+| `sddm/` | Island SDDM login theme (two-monitor wallpaper + glass login) |
 | `wallpapers/main/` | The themed wallpaper set used by the picker |
 | `wallpapers/not-solo/` | Wallpapers without a solo subject |
 | `wallpapers/nsfw/` | Adult wallpapers, private |
@@ -55,8 +56,8 @@ cd ~/mangowm
 It updates the package database, installs what the configured CachyOS/Arch
 repos provide, builds `mangobar-git` from the AUR, copies the dotfiles with a
 backup under `~/.local/share/backups/mangowm-cachyos-*`, links the wallpaper
-folders, installs the themes, sets zsh as the login shell, and enables SDDM,
-NetworkManager, and Bluetooth.
+folders, installs the GTK and SDDM themes, sets zsh as the login shell, and
+enables SDDM, NetworkManager, and Bluetooth.
 
 Reboot and pick Mango at the SDDM login screen.
 

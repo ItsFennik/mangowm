@@ -127,6 +127,25 @@ for src in "$repo"/themes/gtk/*; do
   install_tree "$src" "$home/.local/share/themes/$(basename "$src")"
 done
 
+say "Installing SDDM theme"
+if [ -d "$repo/sddm/island" ]; then
+  sudo rm -rf /usr/share/sddm/themes/island
+  sudo cp -a "$repo/sddm/island" /usr/share/sddm/themes/island
+  sudo chown -R root:root /usr/share/sddm/themes/island
+  sudo chmod -R u+rwX,go+rX,go-w /usr/share/sddm/themes/island
+  sudo install -d -m 755 /etc/sddm.conf.d
+  printf '%s\n' \
+    '[Theme]' \
+    'Current=island' \
+    'CursorTheme=Breeze_Light' \
+    'CursorSize=24' \
+    'Font=JetBrainsMono Nerd Font Propo' \
+    '' \
+    '[General]' \
+    'Numlock=on' |
+    sudo tee /etc/sddm.conf.d/10-island.conf >/dev/null
+fi
+
 say "Linking wallpapers"
 mkdir -p "$home/Pictures"
 link_wallpapers() {
@@ -143,11 +162,37 @@ link_wallpapers "$repo/wallpapers/not-solo" "$home/Pictures/Wallpapers-not-solo"
 link_wallpapers "$repo/wallpapers/nsfw" "$home/Pictures/Wallpapers-nsfw"
 
 say "Fixing paths and permissions"
+# grep -Z emits NUL-delimited names, so this loop also works on bash 5.3 where
+# `read -d ''` returns failure at EOF with only newline-separated input.
+dotfile_paths=(
+  "$home/.config/mango"
+  "$home/.config/mangobar"
+  "$home/.local/bin"
+  "$home/.local/share/applications"
+)
+for src in "$repo"/home/.config/*; do
+  dotfile_paths+=("$home/.config/$(basename "$src")")
+done
+
 while IFS= read -r -d '' file; do
   sed -i "s#/home/larry#$home#g" "$file"
-done < <(grep -rIl '/home/larry' \
-  "$home/.config/mango" "$home/.config/mangobar" "$home/.local/bin" \
-  "$home/.local/share/applications" 2>/dev/null)
+done < <(grep -rIlZ '/home/larry' "${dotfile_paths[@]}" 2>/dev/null)
+
+# Paths can also live in symlinks rather than file contents.
+while IFS= read -r -d '' link; do
+  target=$(readlink "$link")
+  new_target="$home${target#/home/larry}"
+  if [ -e "$new_target" ] || [ -L "$new_target" ]; then
+    ln -sfn "$new_target" "$link"
+  fi
+done < <(find "${dotfile_paths[@]}" -type l -lname '/home/larry/*' -print0 2>/dev/null)
+
+# The snapshot's GTK4 gtk.css points at an Island theme that is not shipped.
+gtk4_css="$home/.config/gtk-4.0/gtk.css"
+if [ -L "$gtk4_css" ] && [ ! -e "$gtk4_css" ] && [ -f "$gtk4_css.pre-island" ]; then
+  rm -f "$gtk4_css"
+  cp -a "$gtk4_css.pre-island" "$gtk4_css"
+fi
 
 # CachyOS manages PipeWire through systemd. The Gentoo workaround would start a
 # second copy, so leave it disabled here.
