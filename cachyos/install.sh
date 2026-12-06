@@ -127,23 +127,16 @@ for src in "$repo"/themes/gtk/*; do
   install_tree "$src" "$home/.local/share/themes/$(basename "$src")"
 done
 
-say "Installing SDDM theme"
-if [ -d "$repo/sddm/island" ]; then
-  sudo rm -rf /usr/share/sddm/themes/island
-  sudo cp -a "$repo/sddm/island" /usr/share/sddm/themes/island
-  sudo chown -R root:root /usr/share/sddm/themes/island
-  sudo chmod -R u+rwX,go+rX,go-w /usr/share/sddm/themes/island
-  sudo install -d -m 755 /etc/sddm.conf.d
-  printf '%s\n' \
-    '[Theme]' \
-    'Current=island' \
-    'CursorTheme=Breeze_Light' \
-    'CursorSize=24' \
-    'Font=JetBrainsMono Nerd Font Propo' \
-    '' \
-    '[General]' \
-    'Numlock=on' |
-    sudo tee /etc/sddm.conf.d/10-island.conf >/dev/null
+say "Installing the dwl Wayland session"
+if [ -d "$repo/wayland-sessions" ]; then
+  sudo install -d -m 755 /usr/share/wayland-sessions
+  sudo install -m 644 "$repo"/wayland-sessions/*.desktop /usr/share/wayland-sessions/
+fi
+dwl_dir="$home/Projects/dwl"
+if [ -x "$dwl_dir/dwl-session" ] && [ -x "$dwl_dir/dwl" ]; then
+  sudo install -d -m 755 /usr/local/bin
+  sudo ln -sfn "$dwl_dir/dwl" /usr/local/bin/dwl
+  sudo ln -sfn "$dwl_dir/dwl-session" /usr/local/bin/dwl-session
 fi
 
 say "Linking wallpapers"
@@ -218,7 +211,8 @@ if [ "$(getent passwd "$user" | cut -d: -f7)" != "/usr/bin/zsh" ]; then
 fi
 
 say "Enabling services"
-sudo systemctl enable sddm.service 2>/dev/null || true
+sudo systemctl disable --now sddm.service 2>/dev/null || true
+sudo systemctl enable ly@tty1.service 2>/dev/null || true
 sudo systemctl enable --now NetworkManager.service 2>/dev/null || true
 sudo systemctl enable --now bluetooth.service 2>/dev/null || true
 systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.service 2>/dev/null || true
@@ -241,7 +235,7 @@ cat <<EOF
 Done. Backups are in:
   $backup
 
-Log out, pick Mango at the SDDM login screen, then use:
+Log out, pick Mango or dwl at the Ly login screen, then use:
   Super+D  launcher
   Super+W  wallpaper picker
 

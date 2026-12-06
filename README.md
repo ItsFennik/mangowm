@@ -23,7 +23,8 @@ Keep it private.
 | `bin/` | shell-switch, shell-cmd, wallpaper-gui, wallpaper-picker |
 | `home/` | The rest of the dotfiles: zsh, foot, kitty, nvim, btop, cava, fastfetch, GTK, Noctalia, Island settings, local scripts |
 | `themes/` | adw-gtk3, MacTahoe, WhiteSur and BreezeX themes used by the dotfiles |
-| `sddm/` | Island SDDM login theme (two-monitor wallpaper + glass login) |
+| `sddm/` | Archived Island SDDM theme (Ly is used now) |
+| `wayland-sessions/` | dwl session entry for Ly/SDDM |
 | `wallpapers/main/` | The themed wallpaper set used by the picker |
 | `wallpapers/not-solo/` | Wallpapers without a solo subject |
 | `wallpapers/nsfw/` | Adult wallpapers, private |
@@ -58,10 +59,15 @@ cd ~/mangowm
 It updates the package database, installs what the configured CachyOS/Arch
 repos provide, builds `mangobar-git` from the AUR, copies the dotfiles with a
 backup under `~/.local/share/backups/mangowm-cachyos-*`, links the wallpaper
-folders, installs the GTK and SDDM themes, sets zsh as the login shell, and
-enables SDDM, NetworkManager, and Bluetooth.
+folders, installs the GTK theme and the dwl Wayland session, sets zsh as the
+login shell, and enables Ly, NetworkManager, and Bluetooth.
 
-Reboot and pick Mango at the SDDM login screen.
+Reboot and pick Mango or dwl at the Ly login screen. To switch the current
+machine from SDDM to Ly without reinstalling everything:
+
+```sh
+bash cachyos/switch-to-ly.sh
+```
 
 CachyOS packages the important pieces: `mangowm` 0.19.x, `awww`,
 `quickshell`, `noctalia`, `rofi` 2.1.x, `mpvpaper`, `librewolf`, `brave-bin`,

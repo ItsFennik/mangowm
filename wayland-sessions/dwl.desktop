@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=dwl
+Comment=dwm for Wayland (Wayland + XWayland)
+Exec=/usr/local/bin/dwl-session
+TryExec=/usr/local/bin/dwl-session
+Type=Application
+DesktopNames=dwl;
+Keywords=compositor;wayland;tiling;dwm;

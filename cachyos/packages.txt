@@ -53,6 +53,7 @@ librsvg
 libsecret
 loupe
 lutris
+ly
 mangohud
 mangowm
 meson
@@ -88,7 +89,6 @@ ripgrep
 rofi
 rsync
 satty
-sddm
 slurp
 starship
 steam
