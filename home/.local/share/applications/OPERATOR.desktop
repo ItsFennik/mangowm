@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=OPERATOR
+Comment=Play this game on Steam
+Exec=steam steam://rungameid/1913370
+Icon=steam_icon_1913370
+Terminal=false
+Type=Application
+Categories=Game;

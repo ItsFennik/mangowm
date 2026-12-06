@@ -17,6 +17,8 @@ Keep it private.
 | `mangobar/` | mangobar config and power menu |
 | `rofi/` | rofi launcher and power menu theme |
 | `fuzzel/` | fuzzel screen-share chooser |
+| `home/.config/dwl/` | dwl session startup hook (portals, refresh rates, bar, wallpaper) |
+| `home/.config/xdg-desktop-portal/` | Mango and dwl screen-share portal backends |
 | `quickshell/` | Island wallpaper setter script and palettes |
 | `bin/` | shell-switch, shell-cmd, wallpaper-gui, wallpaper-picker |
 | `home/` | The rest of the dotfiles: zsh, foot, kitty, nvim, btop, cava, fastfetch, GTK, Noctalia, Island settings, local scripts |

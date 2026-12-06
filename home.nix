@@ -15,6 +15,7 @@ let
   configDirs = [
     "btop"
     "cava"
+    "dwl"
     "fastfetch"
     "foot"
     "ghostty"
@@ -33,6 +34,7 @@ let
     "starship.toml"
     "kiroshi.zsh"
     "mimeapps.list"
+    "xdg-desktop-portal"
     "xdg-terminals.list"
   ];
 
@@ -59,10 +61,15 @@ let
 
   desktopFiles = [
     "app.fluxer.FluxerDesktopCanary.desktop"
+    "epic-games-launcher.desktop"
     "fluxer-canary.desktop"
     "herdr-app.desktop"
     "island-notes.desktop"
+    "Left 4 Dead 2.desktop"
+    "OPERATOR.desktop"
+    "Ready or Not.desktop"
     "shell-switch.desktop"
+    "THE FINALS.desktop"
   ];
 in
 {

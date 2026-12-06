@@ -1,0 +1,43 @@
+#!/bin/sh
+# Per-session dwl startup, run once by dwl-session via `dwl -s`.
+#
+# This runs inside dwl, so WAYLAND_DISPLAY and DISPLAY (XWayland) are the
+# correct values for this compositor. Publish them to the systemd user manager
+# and the D-Bus activation environment; otherwise portals start with whatever
+# stale environment they had at login (usually another compositor's display).
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP \
+        >/dev/null 2>&1 || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user import-environment \
+        WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP \
+        >/dev/null 2>&1 || true
+
+    # Reconnect portals to this compositor (screen sharing).
+    systemctl --user reset-failed \
+        xdg-desktop-portal.service xdg-desktop-portal-wlr.service xdg-desktop-portal-gtk.service \
+        >/dev/null 2>&1 || true
+    systemctl --user restart xdg-desktop-portal-wlr.service >/dev/null 2>&1 || true
+    systemctl --user restart xdg-desktop-portal.service >/dev/null 2>&1 || true
+fi
+
+# wlroots selects the EDID preferred mode (60 Hz on these panels).
+# Use each panel's highest refresh rate instead.
+if command -v wlr-randr >/dev/null 2>&1; then
+    wlr-randr --output DP-1 --mode 1920x1080@179.998 >/dev/null 2>&1 || true
+    wlr-randr --output HDMI-A-1 --mode 1920x1080@74.973 >/dev/null 2>&1 || true
+fi
+
+# Bar and wallpaper from the Mango/Island setup.
+if command -v waybar >/dev/null 2>&1 && ! pgrep -x waybar >/dev/null 2>&1; then
+    waybar >/dev/null 2>&1 &
+fi
+wallpaper="$HOME/.config/quickshell/island/scripts/wallpaper-set.sh"
+if [ -x "$wallpaper" ]; then
+    "$wallpaper" --restore >/dev/null 2>&1 || true
+fi
+
+# dwl sends SIGTERM to its startup child at shutdown; stay alive for it.
+exec sleep infinity
